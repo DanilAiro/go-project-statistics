@@ -11,6 +11,7 @@ import (
 type Config struct {
 	LogPath string
 	DBUrl   string
+	APIPort string
 }
 
 // заполнение конфига
@@ -47,9 +48,15 @@ func NewConfig() *Config {
 
 	dbUrl := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", postgresUser, postgresPassword, postgresIP, postgresPort, postgresDB)
 
+	apiPort := os.Getenv("API_PORT")
+	if apiPort == "" {
+		log.Fatalln("нет апи порта")
+	}
+
 	return &Config{
 		LogPath: logPath,
 		DBUrl:   dbUrl,
+		APIPort: apiPort,
 	}
 }
 

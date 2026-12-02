@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"monolith/internal/config"
 	"monolith/internal/db"
+	"monolith/internal/rest"
 	"os"
 )
 
@@ -21,13 +22,14 @@ func main() {
 		slog.SetDefault(logger)
 	}
 
-	fmt.Println(conf.DBUrl)
-
 	DB, err := db.ConnectDB(conf.DBUrl)
 	if err != nil {
 		slog.Error(err.Error())
 		os.Exit(1)
 	}
+	defer DB.Close()
 
-	DB.Close()
+	router := rest.NewAPIHandler()
+	router.Run(":" + conf.APIPort)
+
 }
